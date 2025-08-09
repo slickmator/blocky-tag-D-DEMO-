@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocky Tag :D</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #202040 100%);
+            font-family: 'Arial', sans-serif;
+            color: #ecf0f1;
+            overflow: hidden;
+        }
+
+        .game-container {
+            text-align: center;
+            background-color: rgba(45, 52, 54, 0.7);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 90vw;
+            max-width: 1000px;
+            height: 90vh;
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        h1 {
+            color: #6a89cc;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #ecf0f1;
+            margin-top: 15px;
+            font-size: 1.5em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        #gameCanvas {
+            border: 2px solid #3498db;
+            background-color: #1f2b3e;
+            border-radius: 20px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            height: 100%;
+        }
+        
+        #mainMenu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .player-customization, .game-settings {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .player-controls label {
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .player-controls input[type="text"], .game-settings select {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid #3498db;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            width: 100%;
+            max-width: 250px;
+        }
+        
+        .player-color-input {
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             width: 100%;
+             max-width: 250px;
+             gap: 10px;
+        }
+
+        .player-controls input[type="text"]:focus, .game-settings select:focus {
+            border-color: #e67e22;
+            outline: none;
+        }
+
+        .player-controls input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: transparent;
+            cursor: pointer;
+        }
+
+        .player-controls input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .player-controls input[type="color"]::-webkit-color-swatch {
+            border: 2px solid #fff;
+            border-radius: 8px;
+        }
+
+        .player-controls input[type="color"]::-moz-color-swatch {
+            border: 2px solid #fff;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .message-box {
+            background-color: #c0392b;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-size: 1.1em;
+            display: none;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.2);
+            animation: pulse 1s infinite alternate;
+        }
+
+        .demo-message {
+            background-color: #34495e;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-size: 1.1em;
+            display: none;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.2);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        
+        .demo-text {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #7f8c8d;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .start-button, .back-button {
+            background-image: linear-gradient(45deg, #1e3a5f 0%, #172d4a 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .start-button:hover, .back-button:hover {
+            background-image: linear-gradient(45deg, #172d4a 0%, #1e3a5f 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+        }
+        .start-button:active, .back-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #ecf0f1;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .menu-options {
+                flex-direction: row;
+                justify-content: center;
+                align-items: flex-start;
+            }
+            .player-customization, .game-settings {
+                width: 45%;
+            }
+            .player-controls {
+                flex-direction: row;
+                gap: 20px;
+            }
+            .player-color-input {
+                justify-content: flex-start;
+                max-width: none;
+            }
+            .player-controls label {
+                width: 100px;
+                text-align: left;
+            }
+            .player-controls input[type="text"] {
+                flex-grow: 1;
+            }
+            .player-controls input[type="color"] {
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="demo-text">DEMO</div>
+    <div id="mainMenu">
+        <h1>Blocky Tag :D</h1>
+        <div class="menu-options">
+            <!-- Player Customization Section -->
+            <div class="player-customization">
+                <h2>Customize Players</h2>
+                <div class="player-controls">
+                    <label for="player1-name">Player 1:</label>
+                    <div class="player-color-input">
+                        <input type="text" id="player1-name" placeholder="Player 1" value="Player 1">
+                        <input type="color" id="player1-color" value="#3498db">
+                    </div>
+                </div>
+                <div class="player-controls">
+                    <label for="player2-name">Player 2:</label>
+                    <div class="player-color-input">
+                        <input type="text" id="player2-name" placeholder="Player 2" value="Player 2">
+                        <input type="color" id="player2-color" value="#e67e22">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Game Settings Section -->
+            <div class="game-settings">
+                <h2>Game Settings</h2>
+                <div class="player-controls">
+                    <label for="game-time">Game Time:</label>
+                    <select id="game-time">
+                        <option value="60">1 Minute</option>
+                        <option value="90" selected>1 Minute 30 Seconds</option>
+                        <option value="120">2 Minutes</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="button-group">
+            <button id="settingsButton" class="start-button">Settings</button>
+            <button id="startButton" class="start-button">Start Game</button>
+        </div>
+    </div>
+
+    <div id="settingsMessageBox" class="demo-message hidden">This is a demo future updates will be soon ❤️</div>
+
+    <div id="timerDisplay" class="timer-display hidden">01:30</div>
+    <canvas id="gameCanvas" class="hidden"></canvas>
+    <div id="gameControls" class="controls hidden">
+        <div id="messageBox" class="message-box"></div>
+        <button id="backToMenuButton" class="back-button hidden">Back to Main Menu</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameContainer = document.querySelector('.game-container');
+    const mainMenu = document.getElementById('mainMenu');
+    const gameCanvas = document.getElementById('gameCanvas');
+    const gameControls = document.getElementById('gameControls');
+    const startButton = document.getElementById('startButton');
+    const backToMenuButton = document.getElementById('backToMenuButton');
+    const messageBox = document.getElementById('messageBox');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const player1NameInput = document.getElementById('player1-name');
+    const player1ColorInput = document.getElementById('player1-color');
+    const player2NameInput = document.getElementById('player2-name');
+    const player2ColorInput = document.getElementById('player2-color');
+    const gameTimeSelect = document.getElementById('game-time');
+    const settingsButton = document.getElementById('settingsButton');
+    const settingsMessageBox = document.getElementById('settingsMessageBox');
+    
+    let players = [];
+    let platforms = [];
+    let gameActive = false;
+    const gravity = 0.5;
+    const maxJumps = 2;
+    let gameTimeLimit;
+    let gameStartTime;
+
+    function resizeCanvas() {
+        canvas.width = gameContainer.clientWidth - 40;
+        canvas.height = gameContainer.clientHeight - 40;
+        if (gameActive) {
+            drawPlatforms();
+            players.forEach(player => player.draw());
+        }
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius, color, isIt) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.arcTo(x + width, y, x + width, y + radius, radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius);
+        ctx.lineTo(x + radius, y + height);
+        ctx.arcTo(x, y + height, x, y + height - radius, radius);
+        ctx.lineTo(x, y + radius);
+        ctx.arcTo(x, y, x + radius, y, radius);
+        ctx.closePath();
+        ctx.fill();
+
+        if (isIt) {
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+        }
+    }
+
+    function showMessage(text) {
+        messageBox.textContent = text;
+        messageBox.style.display = 'block';
+    }
+
+    function hideMessage() {
+        messageBox.style.display = 'none';
+    }
+
+    class Player {
+        constructor(x, y, size, color, speed, jumpForce, isIt = false, name) {
+            this.x = x;
+            this.y = y;
+            this.size = size;
+            this.color = color;
+            this.speed = speed;
+            this.jumpForce = jumpForce;
+            this.isIt = isIt;
+            this.dx = 0;
+            this.dy = 0;
+            this.isGrounded = false;
+            this.jumpsRemaining = maxJumps;
+            this.name = name;
+            
+            this.faceDirectionOffset = 0;
+            this.targetFaceOffset = 0;
+            this.blinkTimer = 0;
+            this.isBlinking = false;
+        }
+
+        draw() {
+            drawRoundedRect(ctx, this.x, this.y, this.size, this.size, 10, this.color, this.isIt);
+
+            const easeFactor = 0.1;
+            this.faceDirectionOffset += (this.targetFaceOffset - this.faceDirectionOffset) * easeFactor;
+
+            const faceColor = '#000';
+            const eyeSize = this.size * 0.08;
+            const eyeOffset = this.size * 0.2;
+            const mouthWidth = this.size * 0.25;
+            const mouthOffset = this.size * 0.2;
+
+            ctx.fillStyle = faceColor;
+            
+            if (this.isBlinking) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = faceColor;
+                ctx.beginPath();
+                ctx.moveTo(this.x + eyeOffset + this.faceDirectionOffset, this.y + eyeOffset);
+                ctx.lineTo(this.x + eyeOffset * 1.5 + this.faceDirectionOffset, this.y + eyeOffset);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(this.x + this.size - eyeOffset - this.faceDirectionOffset, this.y + eyeOffset);
+                ctx.lineTo(this.x + this.size - eyeOffset * 1.5 - this.faceDirectionOffset, this.y + eyeOffset);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(this.x + eyeOffset + this.faceDirectionOffset, this.y + eyeOffset, eyeSize, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + this.size - eyeOffset + this.faceDirectionOffset, this.y + eyeOffset, eyeSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = faceColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let mouthX = this.x + this.size / 2 + this.faceDirectionOffset;
+            let mouthY = this.y + this.size - mouthOffset;
+            let mouthRadius = mouthWidth / 2;
+            let startAngle = Math.PI * 0.1;
+            let endAngle = Math.PI * 0.9;
+            ctx.arc(mouthX, mouthY, mouthRadius, startAngle, endAngle);
+            ctx.stroke();
+        }
+
+        update() {
+            if (!this.isGrounded) {
+                this.dy += gravity;
+            }
+
+            this.x += this.dx;
+            this.y += this.dy;
+
+            if (this.x < 0) this.x = 0;
+            if (this.x + this.size > canvas.width) this.x = canvas.width - this.size;
+            
+            if (this.y + this.size > canvas.height) {
+                this.y = canvas.height - this.size;
+                this.dy = 0;
+                this.isGrounded = true;
+                this.jumpsRemaining = maxJumps;
+            }
+
+            if (this.dx > 0) {
+                this.targetFaceOffset = 5;
+            } else if (this.dx < 0) {
+                this.targetFaceOffset = -5;
+            } else {
+                this.targetFaceOffset = 0;
+            }
+
+            this.blinkTimer++;
+            if (this.blinkTimer > 150 + Math.random() * 200) {
+                this.isBlinking = true;
+                this.blinkTimer = 0;
+            }
+            if (this.isBlinking && this.blinkTimer > 10) {
+                this.isBlinking = false;
+            }
+        }
+
+        jump() {
+            if (this.jumpsRemaining > 0) {
+                this.dy = -this.jumpForce;
+                this.jumpsRemaining--;
+                this.isGrounded = false;
+            }
+        }
+    }
+
+    function drawPlatforms() {
+        platforms.forEach(platform => {
+            drawRoundedRect(ctx, platform.x, platform.y, platform.width, platform.height, 10, platform.color, false);
+        });
+    }
+
+    function checkPlatformCollision(player, platform) {
+        if (player.x < platform.x + platform.width &&
+            player.x + player.size > platform.x &&
+            player.y < platform.y + platform.height &&
+            player.y + player.size > platform.y) {
+            
+            if (player.y + player.size - player.dy <= platform.y) {
+                player.y = platform.y - player.size;
+                player.dy = 0;
+                player.isGrounded = true;
+                player.jumpsRemaining = maxJumps;
+            }
+        }
+    }
+    
+    function handleTag(player1, player2) {
+        player1.isIt = !player1.isIt;
+        player2.isIt = !player2.isIt;
+        
+        const itPlayer = players.find(p => p.isIt);
+        showMessage(`${itPlayer.name} is IT!`);
+    }
+
+    function resolvePlayerCollision(player1, player2) {
+        const dx = player2.x - player1.x;
+        const dy = player2.y - player1.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < player1.size) {
+            const overlap = player1.size - distance;
+            const separationX = dx / distance * overlap / 2;
+            const separationY = dy / distance * overlap / 2;
+            
+            player1.x -= separationX;
+            player1.y -= separationY;
+            player2.x += separationX;
+            player2.y += separationY;
+
+            player1.dx = -player1.dx * 0.5;
+            player2.dx = -player2.dx * 0.5;
+        }
+    }
+    
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        const formattedMinutes = minutes.toString().padStart(2, '0');
+        const formattedSeconds = remainingSeconds.toString().padStart(2, '0');
+        return `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    function endGame() {
+        gameActive = false;
+        showMessage("Game Over! Time's up!");
+        startButton.classList.add('hidden');
+        backToMenuButton.classList.add('hidden');
+        setTimeout(() => {
+            backToMenuButton.classList.remove('hidden');
+        }, 3000);
+    }
+
+    function backToMainMenu() {
+        gameCanvas.classList.add('hidden');
+        gameControls.classList.add('hidden');
+        timerDisplay.classList.add('hidden');
+        backToMenuButton.classList.add('hidden');
+        hideMessage();
+
+        settingsMessageBox.classList.add('hidden');
+
+        mainMenu.classList.remove('hidden');
+        startButton.classList.remove('hidden');
+    }
+
+    function handleSettingsClick() {
+        settingsMessageBox.textContent = "This is a demo future updates will be soon ❤️";
+        settingsMessageBox.classList.remove('hidden');
+        setTimeout(() => {
+            settingsMessageBox.classList.add('hidden');
+        }, 2000);
+    }
+    
+    function gameLoop(timestamp) {
+        if (!gameActive) return;
+
+        const elapsed = (timestamp - gameStartTime) / 1000;
+        let remainingTime = Math.max(0, gameTimeLimit - Math.floor(elapsed));
+        timerDisplay.textContent = formatTime(remainingTime);
+
+        if (remainingTime <= 0) {
+            endGame();
+            return;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawPlatforms();
+        
+        players.forEach((player, index) => {
+            player.update();
+            player.isGrounded = false;
+            platforms.forEach(platform => {
+                checkPlatformCollision(player, platform);
+            });
+            player.draw();
+
+            for (let i = index + 1; i < players.length; i++) {
+                resolvePlayerCollision(player, players[i]);
+            }
+        });
+        
+        if (players[0].isIt) {
+            if (
+                players[0].x < players[1].x + players[1].size &&
+                players[0].x + players[0].size > players[1].x &&
+                players[0].y < players[1].y + players[1].size &&
+                players[0].y + players[1].size > players[1].y
+            ) {
+                handleTag(players[0], players[1]);
+            }
+        } else {
+            if (
+                players[1].x < players[0].x + players[0].size &&
+                players[1].x + players[1].size > players[0].x &&
+                players[1].y < players[0].y + players[0].size &&
+                players[1].y + players[1].size > players[1].y
+            ) {
+                handleTag(players[1], players[0]);
+            }
+        }
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    const keysPressed = {};
+    document.addEventListener('keydown', (e) => {
+        keysPressed[e.key] = true;
+        updatePlayerMovement();
+    });
+
+    document.addEventListener('keyup', (e) => {
+        keysPressed[e.key] = false;
+        updatePlayerMovement();
+    });
+
+    function updatePlayerMovement() {
+        if (!gameActive) return;
+
+        const player1 = players[0];
+        const player2 = players[1];
+
+        player1.dx = 0;
+        if (keysPressed['a'] || keysPressed['A']) player1.dx = -player1.speed;
+        if (keysPressed['d'] || keysPressed['D']) player1.dx = player1.speed;
+        if (keysPressed['w'] || keysPressed['W']) player1.jump();
+
+        player2.dx = 0;
+        if (keysPressed['ArrowUp']) player2.jump();
+        if (keysPressed['ArrowLeft']) player2.dx = -player2.speed;
+        if (keysPressed['ArrowRight']) player2.dx = player2.speed;
+    }
+
+    startButton.addEventListener('click', startGame);
+    backToMenuButton.addEventListener('click', backToMainMenu);
+    settingsButton.addEventListener('click', handleSettingsClick);
+
+    function startGame() {
+        if (gameActive) return;
+        
+        mainMenu.classList.add('hidden');
+        gameCanvas.classList.remove('hidden');
+        gameControls.classList.remove('hidden');
+        timerDisplay.classList.remove('hidden');
+        startButton.classList.add('hidden');
+        backToMenuButton.classList.add('hidden');
+        settingsMessageBox.classList.add('hidden');
+        
+        gameActive = true;
+        hideMessage();
+
+        resizeCanvas();
+
+        const player1Name = player1NameInput.value || "Player 1";
+        const player1Color = player1ColorInput.value;
+        const player2Name = player2NameInput.value || "Player 2";
+        const player2Color = player2ColorInput.value;
+        gameTimeLimit = parseInt(gameTimeSelect.value, 10);
+        
+        gameStartTime = performance.now();
+        timerDisplay.textContent = formatTime(gameTimeLimit);
+
+        const playerSize = Math.min(canvas.width, canvas.height) / 15;
+        const platformHeight = Math.min(canvas.width, canvas.height) / 30;
+
+        platforms = [
+            { x: 0, y: canvas.height - platformHeight, width: canvas.width, height: platformHeight, color: '#1abc9c' },
+            { x: canvas.width * 0.1, y: canvas.height * 0.65, width: canvas.width * 0.3, height: platformHeight, color: '#2ecc71' },
+            { x: canvas.width * 0.6, y: canvas.height * 0.65, width: canvas.width * 0.3, height: platformHeight, color: '#2ecc71' },
+            { x: 0, y: canvas.height * 0.4, width: canvas.width * 0.25, height: platformHeight, color: '#2ecc71' },
+            { x: canvas.width - canvas.width * 0.25, y: canvas.height * 0.4, width: canvas.width * 0.25, height: platformHeight, color: '#2ecc71' },
+        ];
+
+        players = [
+            new Player(canvas.width * 0.2, canvas.height * 0.3, playerSize, player1Color, canvas.width / 150, canvas.height / 40, true, player1Name),
+            new Player(canvas.width * 0.8, canvas.height * 0.3, playerSize, player2Color, canvas.width / 150, canvas.height / 40, false, player2Name)
+        ];
+
+        showMessage(`${players.find(p => p.isIt).name} is IT!`);
+
+        gameLoop();
+    }
+    
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (gameActive) {
+            startGame();
+        }
+    });
+
+    resizeCanvas();
+</script>
+
+</body>
+</html>
